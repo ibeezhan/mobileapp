@@ -20,7 +20,6 @@ The name is written شیر یا خط in Persian and romanised as "Shir ya Khat".
 - The app collects no personal data by default, and listening needs no account.
 - Playback position, bookmarks and the chosen language stay on the device.
 - No ads, no analytics, no third-party trackers.
-- Signing in with GitHub is optional and only needed for the app's discussion features.
 
 ## Pages on this site
 

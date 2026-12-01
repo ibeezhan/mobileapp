@@ -2,12 +2,9 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
-import { syncBookmarks } from '@/community/api';
-import { displayName, signInWithGitHub, signOut, useSession } from '@/community/auth';
 import { StorageSettings } from '@/components/StorageSettings';
 import { Button, SectionTitle, Segmented, Text } from '@/components/ui';
 import { useI18n } from '@/i18n';
-import { communityEnabled } from '@/lib/flags';
 import { createMultiTap } from '@/lib/multiTap';
 import { SupportSection } from '@/screens/SupportSection';
 import { useSettings } from '@/state/settings';
@@ -31,55 +28,6 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
         {children}
       </View>
     </View>
-  );
-}
-
-function Community() {
-  const { t } = useI18n();
-  const session = useSession();
-  const [status, setStatus] = useState<string>();
-  const run = (job: () => Promise<unknown>, ok?: string) => {
-    setStatus(undefined);
-    job()
-      .then(() => setStatus(ok))
-      .catch((e: Error) => setStatus(e.message));
-  };
-  return (
-    <Group title={t('community')}>
-      {session ? (
-        <>
-          <Text>{t('signedInAs', { name: displayName(session) })}</Text>
-          <Button
-            kind="secondary"
-            icon="help-circle"
-            label={t('questions')}
-            onPress={() => router.push('/questions')}
-          />
-          <Button
-            kind="secondary"
-            icon="refresh-cw"
-            label={t('syncBookmarks')}
-            onPress={() => run(syncBookmarks, t('synced'))}
-          />
-          <Button kind="ghost" icon="log-out" label={t('signOut')} onPress={() => run(signOut)} />
-        </>
-      ) : (
-        <>
-          <Button icon="github" label={t('signInGithub')} onPress={() => run(signInWithGitHub)} />
-          <Button
-            kind="secondary"
-            icon="help-circle"
-            label={t('questions')}
-            onPress={() => router.push('/questions')}
-          />
-        </>
-      )}
-      {status ? (
-        <Text variant="small" color="muted">
-          {status}
-        </Text>
-      ) : null}
-    </Group>
   );
 }
 
@@ -133,16 +81,6 @@ export function SettingsTab() {
       <Group title={t('storage')}>
         <StorageSettings />
       </Group>
-
-      {communityEnabled ? (
-        <Community />
-      ) : (
-        <Group title={t('community')}>
-          <Text variant="small" color="muted">
-            {t('communityOff')}
-          </Text>
-        </Group>
-      )}
 
       <SupportSection />
 

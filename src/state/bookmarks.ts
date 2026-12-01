@@ -24,7 +24,6 @@ interface BookmarksState {
   remove: (id: string) => void;
   toggleEpisode: (episodeId: string) => void;
   /** Replace local state with a merged set (used by cloud sync). */
-  replaceAll: (items: Bookmark[]) => void;
 }
 
 export const useBookmarks = create<BookmarksState>()(
@@ -69,7 +68,6 @@ export const useBookmarks = create<BookmarksState>()(
         if (existing) get().remove(existing.id);
         else get().add(episodeId, null);
       },
-      replaceAll: (items) => set({ items }),
     }),
     { name: 'syk.bookmarks', storage: jsonStorage },
   ),

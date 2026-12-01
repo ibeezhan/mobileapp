@@ -3,7 +3,7 @@
  * loaded once opens instantly and keeps working offline:
  *
  *  - images : remote pictures (episode thumbnails, lock-screen artwork)
- *  - data   : small network responses (community lists) as JSON
+ *  - data   : small network responses as JSON
  *
  * It lives in the OS cache directory under `syk-cache/` and holds only derived,
  * re-creatable data: "Clear cache" wipes exactly this folder. Episodes the user

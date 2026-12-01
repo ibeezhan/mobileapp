@@ -90,7 +90,7 @@ describe('incoming links', () => {
       '/episode/s07e07?t=95',
       'shiryakhat://',
       '/',
-      '/questions',
+      '/share',
     ]) {
       expect(resolveIncomingPath(url)).toBe(url);
     }
