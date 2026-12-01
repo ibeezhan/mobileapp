@@ -46,7 +46,6 @@ export default function RootLayout() {
               timeline must never pop/drag it. Navigate back with the header chevron. */}
           <Stack.Screen name="episode/[id]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="share" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="questions" />
           {/* Easter egg: four quick taps on the version number in Settings. */}
           <Stack.Screen
             name="coinflip"

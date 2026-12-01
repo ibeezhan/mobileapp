@@ -12,7 +12,6 @@ module.exports = defineConfig([
       '.expo/*',
       'pipeline/*',
       'content/*',
-      'supabase/*',
       'node_modules/*',
       'src/coinflip/coinPage.generated.ts',
     ],

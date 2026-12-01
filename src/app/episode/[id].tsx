@@ -1,7 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
-import { CommentsPane } from '@/community/CommentsPane';
 import { BookmarkSheet } from '@/components/BookmarkSheet';
 import { ChapterList } from '@/components/ChapterList';
 import { DownloadButton } from '@/components/DownloadButton';
@@ -23,7 +22,6 @@ import {
 } from '@/components/ui';
 import { getEnrichment, getEpisode, getTranscript, type Episode } from '@/content';
 import { useI18n } from '@/i18n';
-import { communityEnabled } from '@/lib/flags';
 import { formatDate, formatMinutes, formatTime, joinMeta } from '@/lib/format';
 import { loadEpisode } from '@/player/controller';
 import { usePlayback } from '@/player/store';
@@ -33,7 +31,7 @@ import { resumePosition, useProgress } from '@/state/progress';
 import { radius, space, useResponsive, useTheme } from '@/theme';
 import NotFound from '../+not-found';
 
-type Pane = 'about' | 'chapters' | 'transcript' | 'discussion';
+type Pane = 'about' | 'chapters' | 'transcript';
 
 function AboutPane({ episode, onSeek }: { episode: Episode; onSeek: (sec: number) => void }) {
   const theme = useTheme();
@@ -199,7 +197,6 @@ function EpisodeScreen({ episode, startAt, cue, initialPane }: EpisodeScreenProp
     { value: 'about', label: t('about') },
     { value: 'chapters', label: t('chapters') },
     { value: 'transcript', label: t('transcript') },
-    ...(communityEnabled ? [{ value: 'discussion' as const, label: t('discussion') }] : []),
   ];
 
   return (
@@ -329,9 +326,6 @@ function EpisodeScreen({ episode, startAt, cue, initialPane }: EpisodeScreenProp
               onSeek={seekHere}
               initialCueIndex={cue}
             />
-          ) : null}
-          {pane === 'discussion' && communityEnabled ? (
-            <CommentsPane episode={episode} onSeek={seekHere} />
           ) : null}
         </View>
       </Content>

@@ -1,3 +1,197 @@
+# Community features — removed from the app, and how to bring them back
+
+The login and community layer was **removed from the codebase** for the App Store resubmission.
+None of it is compiled into the app any more. This file is the trail back: what was removed, why,
+where it lives in git history, and what has to ship together with it before it may return.
+
+## Why it was removed
+
+Apple rejected the app under **App Store Review Guideline 5.6** ("features that appear to have been
+intentionally hidden during the review process"). The community code was switched off, but it still
+shipped in the binary:
+
+- `communityEnabled` in `src/lib/flags.ts` was `false` in store builds, so no UI was reachable.
+- The modules were still statically imported (`src/app/episode/[id].tsx`, `src/screens/SettingsTab.tsx`)
+  and the routes `src/app/questions.tsx` and `src/app/auth/callback.tsx` were still picked up by
+  expo-router. Metro therefore bundled all of it: the comments pane, the questions screen, the GitHub
+  OAuth flow, the Supabase client and every related string.
+
+A flag does not remove code from a bundle. **Store builds must not contain dormant or hidden
+features**, so the code was deleted rather than gated.
+
+## What was removed
+
+| Feature             | What it did                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| GitHub sign-in      | OAuth (PKCE) through the system browser, session kept by the Supabase SDK               |
+| Minute comments     | Timestamp-anchored comments on an episode, in a "Discussion" tab, with realtime updates |
+| Questions           | Questions and topic suggestions for the next episode, with upvotes                      |
+| Cloud bookmark sync | Two-way, last-write-wins sync of local bookmarks to the signed-in account               |
+| Supabase backend    | Schema, RLS policies, grants, triggers and local CLI config                             |
+
+### Files
+
+Last commit that contains the code: **`d5e51ce035dde9eecae2cf4cd62f38eed0ff4dbf`** (`main`, v1.3.5).
+It was removed by the commit titled _"Remove login/community features from store build (Apple 5.6
+compliance)"_ — find it with `git log --diff-filter=D --oneline -- src/community`.
+
+Deleted:
+
+| Path                                          | Was                                                                     |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| `src/community/supabase.ts`                   | Lazily created Supabase client                                          |
+| `src/community/auth.ts`                       | `signInWithGitHub`, `signOut`, `useSession`, `displayName`              |
+| `src/community/api.ts`                        | Comments, questions, votes, `syncBookmarks`                             |
+| `src/community/CommentsPane.tsx`              | The episode "Discussion" tab                                            |
+| `src/community/QuestionsScreen.tsx`           | The questions screen                                                    |
+| `src/app/questions.tsx`                       | Route `/questions`                                                      |
+| `src/app/auth/callback.tsx`                   | Route `/auth/callback` (OAuth redirect `shiryakhat://auth/callback`)    |
+| `src/lib/flags.ts`                            | `communityEnabled`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`                 |
+| `supabase/README.md`                          | Backend provisioning guide                                              |
+| `supabase/config.toml`                        | Supabase CLI config                                                     |
+| `supabase/migrations/20261114000000_init.sql` | The schema (kept verbatim in the [appendix](#appendix-supabase-schema)) |
+
+Edited:
+
+| Path                          | Change                                                                                                                                                                                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/episode/[id].tsx`    | No `CommentsPane`, no `discussion` pane                                                                                                                                                                                                       |
+| `src/screens/SettingsTab.tsx` | No Community group (neither the sign-in group nor the "not enabled" note)                                                                                                                                                                     |
+| `src/app/_layout.tsx`         | No `questions` stack screen                                                                                                                                                                                                                   |
+| `src/state/bookmarks.ts`      | No `replaceAll` action (only the sync used it)                                                                                                                                                                                                |
+| `src/i18n/en.ts`, `fa.ts`     | Removed `discussion`, `community`, `communityOff`, `signInGithub`, `signOut`, `signedInAs`, `syncBookmarks`, `synced`, `questions`, `askPlaceholder`, `kindQuestion`, `kindTopic`, `send`, `commentPlaceholder`, `noComments`, `signInToPost` |
+| `package.json`                | Removed `@supabase/supabase-js` (`^2.119.0`) and `expo-auth-session` (`~58.0.18`)                                                                                                                                                             |
+| `.env.example`                | Removed the three variables below                                                                                                                                                                                                             |
+| `eslint.config.js`            | Removed the `supabase/*` ignore                                                                                                                                                                                                               |
+
+Kept on purpose: `expo-web-browser` (the donate link in `src/lib/support.ts` opens with it),
+`react-native-webview` (coin flip and the YouTube player), `expo-linking` (peer dependency of
+expo-router), `expo-crypto` (bookmark ids), and the generic JSON helpers in `src/lib/cache.ts`
+(`readCachedJson`, `writeCachedJson`, `withCachedFallback`). The helpers have no caller in the app
+right now; the comment and question lists were their only users.
+
+Bookmarks still carry `updatedAt` / `deletedAt` (soft delete). That is the local data format, and it
+is what a future sync would merge on.
+
+### Environment variables that drove it
+
+```sh
+EXPO_PUBLIC_COMMUNITY_ENABLED=true          # the flag; anything else meant off
+EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon / publishable key>
+```
+
+All three had to be set for `communityEnabled` to be true. None of them is read anywhere now. If
+they exist in an EAS environment, delete them (`eas env:list --environment production`).
+
+## How to re-enable
+
+### Prerequisites — these ship in the same release, not later
+
+Re-enabling adds accounts and user-generated content. Apple will reject it again unless all of this
+is in the same build:
+
+- [ ] **Sign in with Apple, next to GitHub** — Guideline 4.8: an app that offers a third-party login
+      must offer an equivalent privacy-preserving option.
+- [ ] **User-generated content safeguards** — Guideline 1.2, all five:
+  - [ ] a EULA / terms that the user accepts before posting, stating no tolerance for objectionable
+        content or abusive users
+  - [ ] a method for filtering objectionable content
+  - [ ] a control to report abuse on every comment and question
+  - [ ] a way to block an abusive user
+  - [ ] published contact information, in the app and on the support page
+- [ ] **In-app account deletion** — Guideline 5.1.1(v), and Google Play's account-deletion policy.
+- [ ] **Privacy declarations** — App Privacy labels and the Play Data Safety form change from "Data
+      Not Collected" to the data actually collected (email and user id, linked to identity, plus the
+      content users post). Update the privacy policy on the site and
+      [store-listing.md](store-listing.md).
+- [ ] **Age rating** — answer the questionnaire again; user-generated content changes it.
+- [ ] **Backend gaps noted when this was written** — rate limiting / spam protection and a
+      report-content flow did not exist yet. Moderation was dashboard-only.
+- [ ] **App Review access** — a demo account and review notes that walk through the feature.
+
+### It must be a build-time inclusion, never a hidden switch
+
+To stay compliant with 5.6:
+
+- The feature is either **in the build and visible to the reviewer**, or **not in the build**.
+- Do **not** bring back `communityEnabled` as a way to ship the code switched off, and never drive it
+  from a remote config, a server response or an over-the-air update. An `eas update` that turns on
+  functionality the reviewer never saw is the same violation.
+- If the work is not ready for a release, keep it on a branch. Do not merge it to `main` behind a flag.
+
+### Steps
+
+1. Restore the code from the last commit that had it:
+
+   ```sh
+   git checkout d5e51ce035dde9eecae2cf4cd62f38eed0ff4dbf -- \
+     src/community src/app/questions.tsx src/app/auth supabase
+   ```
+
+   Do not restore `src/lib/flags.ts` as it was. Keep only the two credentials
+   (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) and drop `communityEnabled`, including its uses in
+   `src/community/supabase.ts`.
+
+2. Re-apply the edits listed under [Files](#files), using the removal commit's diff as the guide
+   (`git show <removal-commit> -- src/app/episode/\[id\].tsx src/screens/SettingsTab.tsx src/app/_layout.tsx src/state/bookmarks.ts src/i18n`).
+   Wire the Discussion tab and the Community group unconditionally.
+
+3. Reinstall the dependencies with versions that match the current SDK:
+
+   ```sh
+   npx expo install @supabase/supabase-js
+   ```
+
+   `expo-auth-session` was declared but never imported; the OAuth flow used
+   `WebBrowser.openAuthSessionAsync` from `expo-web-browser`. Add it back only if the new sign-in
+   code needs it. Sign in with Apple needs `expo-apple-authentication` and its config plugin.
+
+4. Provision the backend: create the Supabase project, apply the schema from the
+   [appendix](#appendix-supabase-schema) (or from the restored `supabase/` directory) with
+   `npx supabase db push`, enable the GitHub and Apple providers, and add
+   `shiryakhat://auth/callback` to the redirect allow list. The restored `supabase/README.md` has
+   the full walkthrough.
+
+5. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` and in the EAS
+   `production` environment (`eas env:create`). They are public by design. The service role key must
+   never be in the app or in an `EXPO_PUBLIC_*` variable.
+
+6. Build every item under [Prerequisites](#prerequisites--these-ship-in-the-same-release-not-later).
+
+7. Update [STATUS.md](STATUS.md), [store-listing.md](store-listing.md), the README and this file,
+   then submit with review notes and a demo account.
+
+### Rules the client must follow
+
+Privileges in the schema are column-scoped:
+
+| Table             | Client may write                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| `profiles`        | update `username`, `avatar_url` of own row                                                |
+| `bookmarks`       | everything on own rows (upsert is fine); `updated_at` is always set by the server         |
+| `minute_comments` | insert `id, user_id, episode_id, time_sec, body`; update `body`; delete own               |
+| `questions`       | insert `id, user_id, kind, body, episode_id`; update `kind, body, episode_id`; delete own |
+| `question_votes`  | insert `question_id, user_id`; delete own                                                 |
+
+Sending any other column (for example `created_at`, `status`, `upvote_count`), or using `.upsert()`
+on `minute_comments` / `questions` / `question_votes`, fails with `42501 permission denied`.
+`user_id` can be omitted everywhere; it defaults to the signed-in user.
+
+## How to check that a build is clean
+
+Export a production bundle and search it. The count must be 0:
+
+```sh
+npx expo export --platform ios --output-dir /tmp/syk-bundle-check
+grep -ric -E "supabase|signInWithGitHub|CommentsPane|QuestionsScreen|communityEnabled|EXPO_PUBLIC_SUPABASE" /tmp/syk-bundle-check
+```
+
+## Appendix: Supabase schema
+
+`supabase/migrations/20261114000000_init.sql`, verbatim from commit `d5e51ce`.
+
+```sql
 -- =============================================================================
 -- Shir ya Khat — initial community schema
 --
@@ -455,3 +649,4 @@ begin
   end loop;
 end;
 $do$;
+```

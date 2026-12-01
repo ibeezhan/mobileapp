@@ -35,7 +35,7 @@ npm version patch ──► git push --follow-tags ──► .github/workflows/r
 | `scripts/asc-prepare-release.mjs`    | Stages an iOS App Store version (version, "What's New", build) and reports readiness; never submits, see section 6 |
 | `store/whatsnew/<lang>.txt`          | Store release notes ("What's New") for both stores, one file per language                                          |
 
-What the store build contains (and what is flag-gated off) is tracked in
+What the store build contains (and what was removed from it) is tracked in
 [STATUS.md](STATUS.md); the listing copy for App Store Connect and Play is in
 [store-listing.md](store-listing.md).
 
@@ -57,20 +57,17 @@ Run EAS CLI as `npx eas-cli@latest <command>` (written as `eas` below).
    set to the identifiers above, and `version` set (see [Versioning](#3-versioning)).
 4. Create an access token at <https://expo.dev/settings/access-tokens>
    (for an organization prefer a robot user token) -> secret `EXPO_TOKEN`.
-5. Build-time environment. Store builds run on EAS servers, not on the GitHub
-   runner, so `EXPO_PUBLIC_*` values must live in the EAS `production`
-   environment (the `production` build profile sets `"environment": "production"`):
+5. Build-time environment. The app reads no `EXPO_PUBLIC_*` variables, so
+   there is nothing to set. If one is ever added: store builds run on EAS
+   servers, not on the GitHub runner, so the value must live in the EAS
+   `production` environment (the `production` build profile sets
+   `"environment": "production"`), created with `eas env:create`.
 
-   ```sh
-   eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_URL --value "https://<ref>.supabase.co" --visibility plaintext
-   eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<anon key>" --visibility plaintext
-   eas env:create --environment production --name EXPO_PUBLIC_COMMUNITY_ENABLED --value "true" --visibility plaintext
-   ```
-
-   Skip this while community features are off. Before turning them on, work
-   through the checklist in [STATUS.md](STATUS.md) (account deletion, Sign in
-   with Apple, privacy labels, age rating): a build with the flag on is not
-   store-compliant until it is done.
+   The EAS `production` environment must not contain
+   `EXPO_PUBLIC_COMMUNITY_ENABLED`, `EXPO_PUBLIC_SUPABASE_URL` or
+   `EXPO_PUBLIC_SUPABASE_ANON_KEY`. They belonged to the removed community
+   features (see [COMMUNITY_FEATURES.md](COMMUNITY_FEATURES.md)); delete them
+   if `eas env:list --environment production` still shows them.
 
 ### 1.2 Apple (iOS)
 
