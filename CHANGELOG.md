@@ -3,7 +3,7 @@
 User-facing changes to the Shir ya Khat app, newest first. The store "What's New" text for the
 current release is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-## Unreleased
+## v1.3.6
 
 - Removed the "Community" section from Settings. The app has no login, comments, questions or
   cloud sync, and no longer contains any code for them (App Store guideline 5.6). See
