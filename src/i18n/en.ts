@@ -113,7 +113,7 @@ export const en = {
   aboutBody:
     'Shir ya Khat (“Heads or Tails”) is a non-profit Persian podcast about blockchain, recorded as live panels since 2017. This app is its bilingual archive.',
   website: 'Website',
-  coinFlip: 'Coin flip',
+  coinFlip: 'Heads or tails',
   support: 'Support us',
   supportBody:
     'Shir ya Khat is a non-profit podcast. If it has been useful to you, you can help keep it going.',
