@@ -1,6 +1,6 @@
 /**
- * Easter egg: four quick taps on the version number open the coin flip, which
- * is the website's coin in a WebView; every tap tosses it and plays the sound.
+ * The coin flip: opened from its button in Settings → About, it is the
+ * website's coin in a WebView; every tap tosses it and plays the sound.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
@@ -9,7 +9,6 @@ import CoinFlip, { MURMUR_DELAY_MS, MURMUR_MS, coinSize } from '../app/coinflip'
 import { COIN_PAGE } from '@/coinflip/coinPage.generated';
 import { coinPageHtml, parseCoinEvent, tossScript, type CoinEvent } from '@/coinflip/page';
 import { translate } from '@/i18n';
-import { createMultiTap } from '@/lib/multiTap';
 import { playCoinTing, releaseCoinTing } from '@/player/coinTing';
 import { SettingsTab } from '@/screens/SettingsTab';
 import { useSettings } from '@/state/settings';
@@ -69,51 +68,32 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe('multi-tap', () => {
-  it('fires on the fourth quick tap, then starts over', () => {
-    const tap = createMultiTap();
-    expect([0, 200, 400, 600].map((at) => tap(at))).toEqual([false, false, false, true]);
-    expect([700, 800, 900].map((at) => tap(at))).toEqual([false, false, false]);
-    expect(tap(1000)).toBe(true);
-  });
-
-  it('starts over after a pause between taps', () => {
-    const tap = createMultiTap();
-    expect([0, 200, 400].map((at) => tap(at))).toEqual([false, false, false]);
-    expect(tap(1001)).toBe(false); // 601 ms after the third
-    expect([1200, 1400].map((at) => tap(at))).toEqual([false, false]);
-    expect(tap(1600)).toBe(true);
-  });
-
-  it('starts over when four taps take longer than the window', () => {
-    const tap = createMultiTap();
-    expect([0, 500, 1000, 1500].map((at) => tap(at))).toEqual([false, false, false, false]);
-  });
-});
-
-describe('version easter egg', () => {
-  it('opens the coin flip after four quick taps on the version, not before', async () => {
-    const now = jest.spyOn(Date, 'now');
+describe('the coin flip button in Settings', () => {
+  it('is a visible, labelled button in About that opens the coin flip', async () => {
     await render(<SettingsTab />);
-    const version = screen.getByTestId('version-tap');
-    for (const at of [1000, 1200, 1400]) {
-      now.mockReturnValue(at);
-      await fireEvent.press(version);
-    }
+    const button = screen.getByTestId('coinflip-button');
+    expect(button.props.accessibilityRole).toBe('button');
+    expect(screen.getByText(en('coinFlip'))).toBeTruthy();
     expect(router.push).not.toHaveBeenCalled();
-    now.mockReturnValue(1600);
-    await fireEvent.press(version);
+    await fireEvent.press(button);
     expect(router.push).toHaveBeenCalledTimes(1);
     expect(router.push).toHaveBeenCalledWith('/coinflip');
   });
 
-  it('ignores slow taps', async () => {
-    const now = jest.spyOn(Date, 'now');
+  it('is labelled in Farsi too', async () => {
+    useSettings.setState({ locale: 'fa' });
     await render(<SettingsTab />);
-    for (const at of [1000, 2000, 3000, 4000, 5000]) {
-      now.mockReturnValue(at);
-      await fireEvent.press(screen.getByTestId('version-tap'));
-    }
+    expect(screen.getByText(translate('fa', 'coinFlip'))).toBeTruthy();
+  });
+
+  it('is the only way in: the version number is plain text, not a control', async () => {
+    await render(<SettingsTab />);
+    expect(screen.queryByTestId('version-tap')).toBeNull();
+    const version = screen.getByText(/^Version /);
+    await fireEvent.press(version);
+    await fireEvent.press(version);
+    await fireEvent.press(version);
+    await fireEvent.press(version);
     expect(router.push).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Builds the coin-flip easter egg's page: one self-contained HTML document, so
+ * Builds the coin flip's page: one self-contained HTML document, so
  * the WebView that shows it (src/coinflip/CoinStage.tsx) never touches the
  * network. It is the website's own coin: site/assets/coin.js and its three.js
  * bundle are inlined as they are, next to the artwork (as data: URIs).

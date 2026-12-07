@@ -1,6 +1,6 @@
 /**
- * Easter egg: four quick taps on the version number in Settings open this
- * full-page coin. It is the website's coin (site/assets/coin.js): the same 3D
+ * The coin flip, opened from its button in Settings → About: a full-page
+ * coin. It is the website's coin (site/assets/coin.js): the same 3D
  * piece on the same navy, shown in a WebView from a page bundled with the app
  * (src/coinflip/). Every tap tosses it, with a coin-toss sound; a tap while it
  * is in the air bats it again. About one toss in six lands on its rim, where it
