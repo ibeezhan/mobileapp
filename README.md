@@ -68,7 +68,7 @@ crypto glossary. Part of the Coiniran family, alongside [Coiniran](https://coini
 - **Full-text search** across episodes and transcripts, with timestamped hits.
 - **Share cards** (art + quote + QR), **resume playback** per episode, and **playback-speed
   control**.
-- A hidden **شیر یا خط coin flip**, for those who find it.
+- A **شیر یا خط coin flip**, one tap away in Settings → About.
 
 ## Under the hood
 
@@ -143,7 +143,7 @@ src/
   player/             unified player (expo-audio, YouTube iframe, expo-video for downloaded video)
   content/            typed access to the bundle, search, glossary matching
   state/              local-first stores (settings, progress, bookmarks, downloads)
-  coinflip/           the coin-flip easter egg
+  coinflip/           the coin flip (Settings → About)
   theme/, i18n/       design tokens + responsive layout, FA/EN dictionaries
 site/               shiryakhat.app landing site + privacy policy (GitHub Pages)
 docs/               add-episode.md, updating-content.md (content runbooks), release.md,

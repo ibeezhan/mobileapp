@@ -18,7 +18,9 @@ process in [release.md](release.md).
 - **Offline downloads** — audio for every episode, video where an archive.org video exists
 - **Light / dark themes + RTL** — full right-to-left Persian interface
 - **Deep links** — Universal Links (iOS) / App Links (Android)
-- **Coin-flip easter egg**
+- **Coin flip** — opened from a visible, labelled button at the end of Settings → About. That
+  button is its only entry point, on purpose: it must never be gated behind a hidden gesture
+  again (the old four-taps-on-the-version trigger was rejected under Guideline 5.6).
 - **Website + content pipeline** — with a CI drift guard against stale derived content
 
 Since v1.1.0 the layout also adapts to iPad and large Android tablets / foldables: content sits in

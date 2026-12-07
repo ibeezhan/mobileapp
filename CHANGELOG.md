@@ -3,6 +3,11 @@
 User-facing changes to the Shir ya Khat app, newest first. The store "What's New" text for the
 current release is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
+## v1.3.7
+
+- Coin flip is now a visible button on the About screen; removed the hidden version-number tap
+  gesture (App Store Guideline 5.6 compliance).
+
 ## v1.3.6
 
 - Removed the "Community" section from Settings. The app has no login, comments, questions or

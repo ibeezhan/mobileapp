@@ -1,5 +1,5 @@
 /**
- * The coin-toss sound of the coin-flip easter egg (src/app/coinflip.tsx): the
+ * The coin-toss sound of the coin flip (src/app/coinflip.tsx): the
  * same clip, at the same level, as the website's coin plays on every tap
  * (site/assets/site.js). A few players are kept while the screen is open and
  * used in turn, so a rhythm of taps overlaps instead of cutting itself off.

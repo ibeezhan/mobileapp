@@ -1,5 +1,5 @@
 /**
- * The coin-flip easter egg's page and the few words it exchanges with the app.
+ * The coin flip's page and the few words it exchanges with the app.
  * The page itself (COIN_PAGE) is the website's 3D coin, built into one offline
  * HTML document by scripts/build-coinflip.js from assets/coinflip/page.template.html.
  */
